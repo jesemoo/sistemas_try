@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Registro de Pacientes</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f0f4f8;
+      color: #2d3748;
+      padding: 30px 16px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    header h1 {
+      font-size: 2rem;
+      color: #1a4e8a;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    header p {
+      color: #718096;
+      margin-top: 6px;
+      font-size: 0.95rem;
+    }
+
+    .form-container {
+      max-width: 820px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .section-card {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 28px 32px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.07);
+    }
+
+    .section-card h2 {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #1a4e8a;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-bottom: 20px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #e2e8f0;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field.full-width {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #4a5568;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1.5px solid #cbd5e0;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      color: #2d3748;
+      background: #f7fafc;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      font-family: inherit;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #1a4e8a;
+      box-shadow: 0 0 0 3px rgba(26, 78, 138, 0.12);
+      background: #fff;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+
+    .seguro-toggle {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-top: 4px;
+    }
+
+    .seguro-toggle input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: #1a4e8a;
+      cursor: pointer;
+    }
+
+    .seguro-toggle label {
+      text-transform: none;
+      font-size: 0.92rem;
+      letter-spacing: 0;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    #tipo_seguro_field {
+      display: none;
+    }
+
+    .btn-registrar {
+      width: 100%;
+      padding: 14px;
+      background-color: #1a4e8a;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      letter-spacing: 0.3px;
+      transition: background-color 0.2s, transform 0.1s;
+    }
+
+    .btn-registrar:hover {
+      background-color: #153d6e;
+    }
+
+    .btn-registrar:active {
+      transform: scale(0.99);
+    }
+
+    .btn-registrar:disabled {
+      background-color: #a0aec0;
+      cursor: not-allowed;
+    }
+
+    #mensaje {
+      display: none;
+      padding: 14px 20px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 500;
+      text-align: center;
+    }
+
+    #mensaje.exito {
+      background-color: #c6f6d5;
+      color: #276749;
+      border: 1.5px solid #9ae6b4;
+    }
+
+    #mensaje.error {
+      background-color: #fed7d7;
+      color: #9b2c2c;
+      border: 1.5px solid #feb2b2;
+    }
+
+    /* ── TABLA DE PACIENTES ── */
+    .tabla-container {
+      max-width: 1200px;
+      margin: 32px auto 0 auto;
+    }
+
+    .tabla-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .tabla-header h2 {
+      font-size: 1.3rem;
+      color: #1a4e8a;
+      font-weight: 700;
+    }
+
+    .tabla-header span {
+      font-size: 0.85rem;
+      color: #718096;
+    }
+
+    .btn-actualizar {
+      padding: 9px 20px;
+      background-color: #ffffff;
+      color: #1a4e8a;
+      border: 2px solid #1a4e8a;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s, color 0.2s;
+    }
+
+    .btn-actualizar:hover {
+      background-color: #1a4e8a;
+      color: #ffffff;
+    }
+
+    .tabla-scroll {
+      overflow-x: auto;
+      border-radius: 12px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.07);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #ffffff;
+      font-size: 0.88rem;
+      min-width: 900px;
+    }
+
+    thead tr {
+      background-color: #1a4e8a;
+      color: #ffffff;
+    }
+
+    thead th {
+      padding: 13px 16px;
+      text-align: left;
+      font-weight: 600;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid #e2e8f0;
+      transition: background-color 0.15s;
+    }
+
+    tbody tr:last-child {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background-color: #ebf4ff;
+    }
+
+    tbody td {
+      padding: 12px 16px;
+      color: #4a5568;
+      white-space: nowrap;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .badge-si {
+      background-color: #c6f6d5;
+      color: #276749;
+    }
+
+    .badge-no {
+      background-color: #e2e8f0;
+      color: #718096;
+    }
+
+    #tabla-estado {
+      text-align: center;
+      padding: 32px;
+      color: #718096;
+      font-size: 0.95rem;
+      background: #ffffff;
+      border-radius: 12px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.07);
+    }
+
+    @media (max-width: 600px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+
+      .section-card {
+        padding: 20px 18px;
+      }
+
+      header h1 {
+        font-size: 1.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>🏥 Registro de Pacientes</h1>
+    <p>Completa todos los campos para registrar al paciente en el sistema.</p>
+  </header>
+
+  <div class="form-container">
+
+    <!-- SECCIÓN 1: Datos Personales -->
+    <div class="section-card">
+      <h2>Datos Personales</h2>
+      <div class="grid-2">
+        <div class="field">
+          <label for="nombres">Nombres</label>
+          <input type="text" id="nombres" placeholder="Ej: María Elena" />
+        </div>
+        <div class="field">
+          <label for="apellidos">Apellidos</label>
+          <input type="text" id="apellidos" placeholder="Ej: García López" />
+        </div>
+        <div class="field">
+          <label for="dni">DNI</label>
+          <input type="text" id="dni" placeholder="8 dígitos" maxlength="8" />
+        </div>
+        <div class="field">
+          <label for="fecha_nacimiento">Fecha de Nacimiento</label>
+          <input type="date" id="fecha_nacimiento" />
+        </div>
+        <div class="field">
+          <label for="edad">Edad</label>
+          <input type="number" id="edad" placeholder="Ej: 35" min="0" max="120" />
+        </div>
+        <div class="field">
+          <label for="sexo">Sexo</label>
+          <select id="sexo">
+            <option value="">-- Seleccionar --</option>
+            <option value="Masculino">Masculino</option>
+            <option value="Femenino">Femenino</option>
+            <option value="Otro">Otro</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="celular">Celular</label>
+          <input type="tel" id="celular" placeholder="Ej: 987654321" maxlength="12" />
+        </div>
+        <div class="field">
+          <label for="correo">Correo Electrónico</label>
+          <input type="email" id="correo" placeholder="Ej: maria@correo.com" />
+        </div>
+        <div class="field full-width">
+          <label for="direccion">Dirección</label>
+          <input type="text" id="direccion" placeholder="Ej: Av. Los Álamos 245" />
+        </div>
+        <div class="field">
+          <label for="distrito">Distrito</label>
+          <input type="text" id="distrito" placeholder="Ej: Miraflores" />
+        </div>
+        <div class="field">
+          <label for="estado_civil">Estado Civil</label>
+          <select id="estado_civil">
+            <option value="">-- Seleccionar --</option>
+            <option value="Soltero/a">Soltero/a</option>
+            <option value="Casado/a">Casado/a</option>
+            <option value="Conviviente">Conviviente</option>
+            <option value="Divorciado/a">Divorciado/a</option>
+            <option value="Viudo/a">Viudo/a</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECCIÓN 2: Datos Académicos -->
+    <div class="section-card">
+      <h2>Datos Académicos</h2>
+      <div class="grid-2">
+        <div class="field">
+          <label for="grado_academico">Grado Académico</label>
+          <select id="grado_academico">
+            <option value="">-- Cargando... --</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECCIÓN 3: Datos Médicos -->
+    <div class="section-card">
+      <h2>Datos Médicos</h2>
+      <div class="grid-2">
+        <div class="field">
+          <label for="enfermedad">Enfermedad Preexistente</label>
+          <select id="enfermedad">
+            <option value="">-- Cargando... --</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECCIÓN 4: Seguro y Observaciones -->
+    <div class="section-card">
+      <h2>Otros Datos</h2>
+      <div class="grid-2">
+        <div class="field">
+          <label>¿Cuenta con seguro de salud?</label>
+          <div class="seguro-toggle">
+            <input type="checkbox" id="cuenta_seguro" />
+            <label for="cuenta_seguro">Sí, tengo seguro de salud</label>
+          </div>
+        </div>
+        <div class="field" id="tipo_seguro_field">
+          <label for="tipo_seguro">Tipo de Seguro</label>
+          <input type="text" id="tipo_seguro" placeholder="Ej: SIS, EsSalud, Particular" />
+        </div>
+        <div class="field full-width">
+          <label for="observaciones">Observaciones Adicionales</label>
+          <textarea id="observaciones" placeholder="Escribe aquí cualquier observación relevante..."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- MENSAJE DE ESTADO -->
+    <div id="mensaje"></div>
+
+    <!-- BOTÓN REGISTRAR -->
+    <button class="btn-registrar" id="btn-registrar" onclick="registrarPaciente()">
+      Registrar Paciente
+    </button>
+
+  </div>
+
+  <!-- ══════════════════════════════════════════ -->
+  <!--   SECCIÓN: LISTA DE PACIENTES REGISTRADOS -->
+  <!-- ══════════════════════════════════════════ -->
+  <div class="tabla-container">
+    <div class="tabla-header">
+      <div>
+        <h2>📋 Pacientes Registrados</h2>
+        <span id="total-pacientes">Cargando datos...</span>
+      </div>
+      <button class="btn-actualizar" onclick="cargarPacientes()">🔄 Actualizar lista</button>
+    </div>
+
+    <div id="tabla-estado">Cargando pacientes...</div>
+
+    <div class="tabla-scroll" id="tabla-wrapper" style="display:none;">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Nombres</th>
+            <th>Apellidos</th>
+            <th>DNI</th>
+            <th>Edad</th>
+            <th>Sexo</th>
+            <th>Celular</th>
+            <th>Correo</th>
+            <th>Distrito</th>
+            <th>Estado Civil</th>
+            <th>Grado Académico</th>
+            <th>Enfermedad</th>
+            <th>Seguro</th>
+            <th>Tipo Seguro</th>
+            <th>Fecha Registro</th>
+          </tr>
+        </thead>
+        <tbody id="tabla-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
